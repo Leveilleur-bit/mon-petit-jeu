@@ -1,3 +1,9 @@
+/* Polices incluses dans l'appli (SIL Open Font License) : rien à télécharger, marche sans réseau */
+@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/baloo-2-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Baloo 2'; font-style: normal; font-weight: 800; font-display: swap; src: url('fonts/baloo-2-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/nunito-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 800; font-display: swap; src: url('fonts/nunito-latin-800-normal.woff2') format('woff2'); }
+
 /* Layout: une seule fenêtre plein écran, écrans empilés ; ciel du matin, colline d'herbe, boutons « jouets » épais qui s'enfoncent au toucher.
    Thème clair unique, choisi exprès (lisible au soleil, rassurant pour un tout-petit). */
 :root {

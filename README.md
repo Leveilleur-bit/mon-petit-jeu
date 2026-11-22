@@ -63,10 +63,10 @@ Le coin des parents indique la voix utilisée, avec un bouton « Tester ».
 
 ## Mettre à jour l'appli
 
-Après une modification, changer le numéro dans `sw.js` (`mon-petit-jeu-v30` → `v31`…).
+Après une modification, changer le numéro dans `sw.js` (`mon-petit-jeu-v31` → `v32`…).
 Le téléphone prend la nouvelle version au lancement suivant.
 
 ## Technique
 
 HTML, CSS et JavaScript simples, sans outil de build ni dépendance.
-Images : emojis du téléphone. Sons : synthétisés dans le navigateur. Voix : synthèse vocale du téléphone.
+Polices Baloo 2 et Nunito incluses dans le dossier `fonts/` (licence SIL OFL), pour que rien ne dépende du réseau, même faible. Images : emojis du téléphone. Sons : synthétisés dans le navigateur. Voix : synthèse vocale du téléphone.

@@ -2271,8 +2271,10 @@
   const SETTING_KEYS = ['simonMode', 'pitch', 'levels', 'memPeek', 'memDelay', 'memGroup', 'memLimit', 'countMax', 'letters', 'timeLimit', 'homeMode', 'favs', 'games', 'names', 'volume', 'rate', 'effects'];
 
   function ghStatus(txt, ok) { const e = $('#gh-status'); if (e) { e.textContent = txt; e.className = 'muted ' + (ok === true ? 'ok' : ok === false ? 'ko' : ''); } }
+  // réseau faible : on abandonne au lieu d'attendre sans fin (la sauvegarde repartira plus tard)
+  const quick = ms => { try { return AbortSignal.timeout(ms); } catch (e) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; } };
   async function ghGet(path) {
-    const r = await fetch(ghUrl(path) + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: ghHeaders(), cache: 'no-store' });
+    const r = await fetch(ghUrl(path) + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: ghHeaders(), cache: 'no-store', signal: quick(10000) });
     if (r.status === 404) return { missing: true };
     if (r.status === 401 || r.status === 403) throw new Error('auth');
     if (!r.ok) throw new Error('http ' + r.status);
@@ -2284,7 +2286,7 @@
       const cur = await ghGet(path);
       const body = { message, content: b64(JSON.stringify(obj, null, 1)), branch: GH.branch };
       if (cur.sha) body.sha = cur.sha;
-      const r = await fetch(ghUrl(path), { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) });
+      const r = await fetch(ghUrl(path), { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body), signal: quick(15000) });
       if (r.ok) return true;
       if (r.status === 401 || r.status === 403) throw new Error('auth');
       if (r.status !== 409 && r.status !== 422) throw new Error('http ' + r.status);
