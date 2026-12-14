@@ -294,6 +294,9 @@
     moments: { name: 'Moments de la journée', intro: 'Le temps !', icon: '🌅', color: '#E8A400', rounds: 5, make(G) { return momentQuestion(G); } },
     journee: { name: 'Ma journée', intro: 'Ma journée !', icon: '⏰', color: '#E8A400', rounds: 3, make(G) { return { custom: dayOrderGame }; } },
     saisons: { name: 'Les saisons', intro: 'Les saisons !', icon: '🍂', color: '#E8A400', rounds: 5, make(G) { return seasonQuestion(G); } },
+    chasse: { name: 'Chasse aux lettres', intro: 'La chasse aux lettres !', icon: '🔍', color: '#1E63D6', rounds: 2, full: true, make(G) { return { custom: chasseGame }; } },
+    continuer: { name: 'Continue la suite', intro: 'Continue la suite !', icon: '☁️', color: '#8E44C9', rounds: 3, full: true, make(G) { return { custom: continuerGame }; } },
+    tableau: { name: 'Le tableau', intro: 'Le tableau des formes !', icon: '🔲', color: '#1E9BD6', rounds: 1, full: true, make(G) { return { custom: tableauGame }; } },
     trou: { name: 'Ce qui manque', intro: 'Qu\'est-ce qui manque ?', icon: '🧩', color: '#1E9BD6', rounds: 5, make(G) { return trouQuestion(G); } },
     suites: {
       name: 'Suites logiques', intro: 'Les suites !', icon: '🔁', color: '#1E9BD6', rounds: 5,
@@ -414,6 +417,9 @@
     moments: { opts: ['Matin, soir, nuit', "+ l'après-midi", '+ le midi'], def: 0 },
     journee: { opts: ['3 étapes', '4 étapes', 'Toute la journée (6)'], def: 0 },
     saisons: { opts: ['Été et hiver', 'Les 4 saisons'], def: 0 },
+    chasse: { opts: ['8 lettres, en trouver 3', '12 lettres, en trouver 4', '18 lettres, en trouver 5'], def: 0 },
+    continuer: { opts: ['A B A B, 1 nuage', 'A B A, 2 nuages', 'A A B, A B C, 2 nuages'], def: 0 },
+    tableau: { opts: ['2 formes × 2 couleurs', '3 formes × 3 couleurs', '4 formes × 3 couleurs'], def: 0 },
     trou: { opts: ['A B A B', 'A B C, A A B', 'Motifs variés, trou n\'importe où, 4 choix'], def: 0 },
     suites: { opts: ['A B A B', 'A A B, A B B', 'A B C, A A B B'], def: 0 },
     prenom: { opts: ['Lettres seulement', 'Lettres + tracé facile', 'Lettres + tracé précis'], def: 1 },
@@ -453,13 +459,13 @@
     nombres: combo('Les nombres', 'Les nombres !', '🔢', '#7A5BD6', 4, () => ['compter', 'chiffre', 'compter', 'chiffre'], { counting: true }),
     monde_animaux: combo('Les animaux', 'Les animaux !', '🐾', '#3F9A43', 6, () => { const p = shuffle(['animaux', 'animaux', 'gouter', 'gouter', 'ombres', 'ombres']); return p; }),
     nature: combo('La nature', 'La nature !', '🌱', '#2E8B57', 5, () => shuffle(['potager', 'potager', 'vivant', 'vivant', 'cycle'])),
-    formescouleurs: combo('Formes et couleurs', 'Les formes et les couleurs !', '🎨', '#1E9BD6', 5, () => shuffle(['couleurs', 'couleurs', 'formes', 'formes', 'formes'])),
-    algo: combo('Les algorithmes', 'Les suites !', '🔁', '#8E44C9', 6, () => shuffle(['trou', 'trou', 'trou', 'suites', 'suites', 'suites'])),
+    formescouleurs: combo('Formes et couleurs', 'Les formes et les couleurs !', '🎨', '#1E9BD6', 5, () => shuffle(['couleurs', 'couleurs', 'formes', 'formes']).concat('tableau')),
+    algo: combo('Les algorithmes', 'Les suites !', '🔁', '#8E44C9', 6, () => shuffle(['trou', 'trou', 'suites', 'suites', 'continuer', 'continuer'])),
     temps: combo('Le temps', 'Le temps qui passe !', '⏰', '#E8A400', 5, () => ['moments', 'moments', 'journee', 'saisons', 'moments']),
-    mots: combo('Lettres et mots', 'Les lettres et les mots !', '🔤', '#1E63D6', 5, () => ['lettres', 'lettres', 'lire', 'lettres', 'lire'])
+    mots: combo('Lettres et mots', 'Les lettres et les mots !', '🔤', '#1E63D6', 5, () => ['lettres', 'chasse', 'lire', 'lettres', 'lire'])
   });
   const ORDER = ['memory', 'puzzle', 'prenom', 'mots', 'nombres', 'formescouleurs', 'algo', 'monde_animaux', 'nature', 'temps', 'tailles', 'coloriage', 'musique', 'simon', 'robot', 'fil'];
-  const SUB_ORDER = ['lettres', 'lire', 'prenom', 'compter', 'chiffres', 'couleurs', 'formes', 'suites', 'trou', 'animaux', 'gouter', 'ombres', 'potager', 'vivant', 'cycle', 'moments', 'journee', 'saisons', 'tailles', 'memory', 'puzzle', 'fil', 'coloriage', 'musique', 'simon', 'robot'];
+  const SUB_ORDER = ['lettres', 'chasse', 'lire', 'prenom', 'compter', 'chiffres', 'couleurs', 'formes', 'tableau', 'suites', 'trou', 'continuer', 'animaux', 'gouter', 'ombres', 'potager', 'vivant', 'cycle', 'moments', 'journee', 'saisons', 'tailles', 'memory', 'puzzle', 'fil', 'coloriage', 'musique', 'simon', 'robot'];
 
   function letterPool() {
     const base = settings.letters === 'all' ? LETTERS : LETTERS.filter(x => SIMPLE_LETTERS.includes(x.l));
@@ -2594,6 +2600,174 @@
       onCorrect: () => { qs.innerHTML = suiteHtml(ans); qs.classList.add('filled'); },
       choices: opts.map(o => ({ html: suiteHtml(o), label: o.n, correct: o === ans, wrong: `Hmm… redis la suite avec moi : ${read}… Et après ?` }))
     };
+  }
+
+  // ---------- Petits outils communs aux jeux « cahier » ----------
+  const starDot = G => { const dot = $$('.dot')[G.n]; if (dot) { dot.classList.add('on'); dot.textContent = '⭐'; } };
+  const shake = b => { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); };
+
+  // ---------- La chasse aux lettres : « Entoure toutes les lettres A » ----------
+  const CHASSE_LEVELS = [{ n: 8, t: 3 }, { n: 12, t: 4 }, { n: 18, t: 5 }];
+  function chasseGame(G, f) {
+    const L = CHASSE_LEVELS[lvl('chasse')];
+    const pool = letterPool();
+    const nameL = nameLetters().filter(l => !(G.chasseUsed || []).includes(l.l));
+    G.chasseUsed = G.chasseUsed || [];
+    const t = nameL.length && Math.random() < 0.5 ? nameL[0] : pick(pool.filter(x => !G.chasseUsed.includes(x.l)).length ? pool.filter(x => !G.chasseUsed.includes(x.l)) : pool);
+    G.chasseUsed.push(t.l);
+    // pièges : surtout des lettres qui se ressemblent un peu, puis des lettres au hasard
+    const LOOK = { A: 'HVKMNR', B: 'PRDE', C: 'OGQU', D: 'OBP', E: 'FLB', F: 'EPT', G: 'CO', H: 'NAMK', I: 'LTJ', J: 'IL', K: 'XHR', L: 'IE', M: 'NWH', N: 'MHZ', O: 'CQDG', P: 'RBF', Q: 'OG', R: 'PBK', S: 'ZC', T: 'IFL', U: 'VO', V: 'UYW', W: 'MV', X: 'KY', Y: 'VX', Z: 'NS' };
+    const near = (LOOK[t.l] || '').split('');
+    const others = LETTERS.map(x => x.l).filter(l => l !== t.l);
+    const fill = [];
+    const nNear = Math.min(near.length, Math.ceil((L.n - L.t) / 3));
+    for (let i = 0; i < L.n - L.t; i++) fill.push(i < nNear ? near[i] : pick(others));
+    const letters = shuffle([...Array(L.t).fill(t.l), ...fill]);
+    const stage = $('#stage');
+    const model = el('button', 'chasse-model', `<span class="letter">${t.l}</span><span class="emo">${t.e}</span>`);
+    model.setAttribute('aria-label', 'Écouter encore'); model.onclick = repeat;
+    const count = el('div', 'chasse-count', Array(L.t).fill('<span class="cc"></span>').join(''));
+    const head = el('div', 'chasse-head'); head.append(model, count);
+    const board = el('div', 'chasse-board');
+    const cols = L.n <= 8 ? 3 : L.n <= 12 ? 4 : 5;
+    board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    stage.append(head, board);
+    let found = 0, miss = 0;
+    letters.forEach((l, i) => {
+      const b = el('button', 'chasse-l', `<span>${l}</span>`);
+      b.style.setProperty('--r', (rand(31) - 15) + 'deg');
+      b.style.setProperty('--dx', (rand(21) - 10) + '%'); b.style.setProperty('--dy', (rand(21) - 10) + '%');
+      b.style.animationDelay = (i * 40) + 'ms';
+      b.setAttribute('aria-label', 'lettre ' + l);
+      b.onclick = async () => {
+        if (f !== G.flow || b.classList.contains('got')) return;
+        audio(); hush();
+        if (l === t.l) {
+          b.classList.add('got'); b.insertAdjacentHTML('beforeend', '<svg class="ring" viewBox="0 0 100 100"><path d="M52 8 C 82 8, 94 34, 90 58 C 86 84, 60 94, 40 90 C 14 85, 6 60, 10 40 C 14 20, 30 9, 56 12"/></svg>');
+          $$('.cc', count)[found].classList.add('on');
+          found++; sfx.count(found);
+          statAnswer('chasse', miss === 0); miss = 0;
+          if (found < L.t) { say(found === L.t - 1 ? `Oui ! Encore une lettre ${t.say} !` : `Oui ! Encore ${L.t - found} lettres ${t.say}.`); return; }
+          sfx.good(); board.classList.add('win');
+          await say(`Bravo ! Tu as trouvé toutes les lettres ${t.say} !`);
+          if (f !== G.flow) return;
+          starDot(G); G.n++; nextQ();
+        } else {
+          miss++;
+          statAnswer('chasse', false, `${t.l} → ${l}`);
+          sfx.soft(); shake(b);
+          const o = LETTERS.find(x => x.l === l);
+          say(`Ça, c'est la lettre ${o ? o.say : l}. Cherche les ${t.say}, comme ${t.w} !`);
+          if (miss >= 2) $$('.chasse-l', board).forEach(x => { if (x.textContent.trim() === t.l && !x.classList.contains('got')) x.classList.add('hint'); });
+        }
+      };
+      board.append(b);
+    });
+    $('#caption').textContent = `Trouve toutes les lettres ${t.l}`;
+    G.prompt = `Trouve toutes les lettres ${t.say} ! ${cap(t.say)}, comme ${t.w}. Il y en a ${L.t}.`;
+    say(G.prompt);
+  }
+
+  // ---------- Continue la suite : plusieurs cases vides à remplir (les nuages du cahier) ----------
+  const CLOUD = '<path d="M26 74 C 10 74, 6 58, 17 51 C 12 36, 30 26, 40 34 C 44 20, 66 18, 70 33 C 84 28, 96 42, 88 54 C 98 62, 90 76, 76 74 Z"/>';
+  const cloudSvg = hex => `<svg class="shape" viewBox="3 12 94 70" aria-hidden="true"><g fill="${hex}" stroke="rgb(36 50 79 / .35)" stroke-width="3" stroke-linejoin="round">${CLOUD}</g></svg>`;
+  const CONT_LEVELS = [{ pats: [[0, 1]], shown: 4, holes: 1 }, { pats: [[0, 1]], shown: 3, holes: 2 }, { pats: [[0, 1], [0, 0, 1], [0, 1, 2]], shown: 4, holes: 2 }];
+  function continuerGame(G, f) {
+    const L = CONT_LEVELS[lvl('continuer')];
+    const pat = pick(L.pats);
+    const cols = shuffle(SHAPE_COL).slice(0, 4);
+    const els = cols.slice(0, Math.max(...pat) + 1);
+    const total = L.shown + L.holes;
+    const seq = Array.from({ length: total }, (_, i) => els[pat[i % pat.length]]);
+    const row = el('div', 'suite cont-row');
+    const slots = seq.map((c, i) => { const s = el('span', 's-it cloud' + (i >= L.shown ? ' s-q' : ''), i < L.shown ? cloudSvg(c.hex) : '?'); s.style.animationDelay = (i * 120) + 'ms'; row.append(s); return s; });
+    $('#stage').append(row);
+    const ch = $('#choices');
+    ch.className = 'choices row suite-choices';
+    ch.style.gridTemplateColumns = `repeat(3, minmax(0, 1fr))`;
+    const opts = shuffle([...els, ...cols.filter(c => !els.includes(c))].slice(0, 3));
+    let k = L.shown, miss = 0;
+    slots[k].classList.add('next');
+    const read = () => seq.slice(0, k).map(c => c.m).join(', ');
+    opts.forEach(c => {
+      const b = el('button', 'choice', cloudSvg(c.hex));
+      b.setAttribute('aria-label', c.m);
+      b.onclick = async () => {
+        if (f !== G.flow || k >= total) return;
+        audio(); hush();
+        if (c === seq[k]) {
+          slots[k].innerHTML = cloudSvg(c.hex); slots[k].classList.remove('next'); slots[k].classList.add('filled');
+          statAnswer('continuer', miss === 0); miss = 0; sfx.count(k - L.shown + 1); k++;
+          if (k < total) { slots[k].classList.add('next'); say(`Oui, ${c.m} ! Et après ?`); return; }
+          sfx.good(); row.classList.add('win');
+          await say(`Bravo ! ${cap(seq.map(x => x.m).join(', '))} !`);
+          if (f !== G.flow) return;
+          starDot(G); G.n++; nextQ();
+        } else {
+          miss++; statAnswer('continuer', false, `${pat.map(i => 'ABC'[i]).join('')} : ${seq[k].m} → ${c.m}`);
+          sfx.soft(); shake(b);
+          say(`Hmm… redis la suite avec moi : ${read()}… Et après ?`);
+        }
+      };
+      ch.append(b);
+    });
+    $('#caption').textContent = 'Continue la suite';
+    G.prompt = L.holes > 1 ? `Continue la suite de nuages ! Il manque ${L.holes} nuages. ${cap(read())}… Et après ?` : `Continue la suite de nuages ! ${cap(read())}… Et après ?`;
+    say(G.prompt);
+  }
+
+  // ---------- Le tableau : chaque forme de couleur à sa place (tableau à double entrée) ----------
+  const TABLEAU_LEVELS = [{ r: 2, c: 2 }, { r: 3, c: 3 }, { r: 4, c: 3 }];
+  function tableauGame(G, f) {
+    const L = TABLEAU_LEVELS[lvl('tableau')];
+    const shapes = shuffle(SHAPES.filter(s => ['le rond', 'le carré', 'le triangle', 'le cœur', "l'étoile"].includes(s.n))).slice(0, L.r);
+    const cols = shuffle(SHAPE_COL.slice(0, 5)).slice(0, L.c);
+    const grid = el('div', 'tab-grid');
+    grid.style.gridTemplateColumns = `repeat(${L.c + 1}, 1fr)`;
+    grid.append(el('div', 'tab-corner'));
+    const colHead = cols.map(c => { const d = el('div', 'tab-col'); d.style.background = c.hex; grid.append(d); return d; });
+    const cells = [], rowHead = [];
+    shapes.forEach((s, r) => {
+      const h = el('div', 'tab-row', `<svg class="shape" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#24324F" stroke-width="6" stroke-linejoin="round">${s.svg}</g></svg>`);
+      grid.append(h); rowHead.push(h);
+      cols.forEach((c, j) => { const b = el('button', 'tab-cell'); b.dataset.r = r; b.dataset.c = j; grid.append(b); cells.push(b); });
+    });
+    const piece = el('div', 'tab-piece');
+    $('#stage').append(grid, piece);
+    const todo = shuffle(cells.map(b => [+b.dataset.r, +b.dataset.c]));
+    let cur = null, miss = 0;
+    const nm = (r, c) => `${shapes[r].n} ${shapes[r].g === 'f' ? cols[c].f : cols[c].m}`;
+    function next(first) {
+      cur = todo.shift(); miss = 0;
+      cells.forEach(b => b.classList.remove('hint')); rowHead.concat(colHead).forEach(x => x.classList.remove('hl'));
+      piece.innerHTML = shapeSvg(shapes[cur[0]], cols[cur[1]].hex);
+      piece.classList.remove('pop'); void piece.offsetWidth; piece.classList.add('pop');
+      G.prompt = first ? `Place chaque forme dans le tableau ! Où va ${nm(...cur)} ? Sur la ligne ${deN(shapes[cur[0]].n)}, et sous le ${cols[cur[1]].m}.` : `Où va ${nm(...cur)} ?`;
+      say(G.prompt);
+    }
+    cells.forEach(b => b.onclick = async () => {
+      if (f !== G.flow || !cur || b.classList.contains('done')) return;
+      audio(); hush();
+      const r = +b.dataset.r, c = +b.dataset.c;
+      if (r === cur[0] && c === cur[1]) {
+        b.innerHTML = shapeSvg(shapes[r], cols[c].hex); b.classList.add('done');
+        statAnswer('tableau', miss === 0); sfx.count(cells.length - todo.length);
+        if (todo.length) { next(false); return; }
+        cur = null; piece.innerHTML = ''; sfx.good(); grid.classList.add('win');
+        await say('Bravo ! Le tableau est complet !');
+        if (f !== G.flow) return;
+        starDot(G); G.n++; nextQ();
+      } else {
+        miss++;
+        statAnswer('tableau', false, `${nm(...cur)} → ${nm(r, c)}`);
+        sfx.soft(); shake(b);
+        rowHead[cur[0]].classList.add('hl'); colHead[cur[1]].classList.add('hl');
+        if (miss >= 2) cells.find(x => +x.dataset.r === cur[0] && +x.dataset.c === cur[1]).classList.add('hint');
+        say(r !== cur[0] ? `Cette case, c'est la ligne ${deN(shapes[r].n)}. Cherche la ligne ${deN(shapes[cur[0]].n)} !` : `C'est bien la ligne ${deN(shapes[r].n)} ! Maintenant, cherche sous le ${cols[cur[1]].m}.`);
+      }
+    });
+    $('#caption').textContent = 'Place la forme dans le tableau';
+    next(true);
   }
 
   // ---------- Algorithmes : qu'est-ce qui manque dans la suite ? (comme dans les cahiers de maternelle) ----------

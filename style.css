@@ -797,3 +797,43 @@ details.pgroup > :not(summary) { margin-top: 12px; }
 .rb-del { background: #E3E8F2; color: var(--ink-soft); box-shadow: inset 0 -5px 0 #B5C0D6; }
 .rb-go { background: #2EAD4B; color: #fff; box-shadow: inset 0 -6px 0 #1F7F36; opacity: .55; }
 .rb-go.ready { opacity: 1; animation: breathe 1.2s ease-in-out infinite; }
+
+/* ---------- Chasse aux lettres ---------- */
+.chasse-head { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 1vh; }
+.chasse-model { display: flex; align-items: center; gap: 6px; border: 0; background: var(--card); border-radius: 20px; padding: 4px 14px; box-shadow: 0 4px 0 var(--card-edge); }
+.chasse-model .letter { font-size: clamp(54px, 10vh, 84px); color: var(--berry); }
+.chasse-model .emo { font-size: clamp(32px, 6vh, 46px); }
+.chasse-count { display: flex; gap: 6px; }
+.chasse-count .cc { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--card-edge); background: var(--card); }
+.chasse-count .cc.on { background: var(--sun); border-color: var(--sun-dk); animation: pop-in .3s; }
+.chasse-board { display: grid; gap: 2px; width: min(94vw, 460px); margin: 1.5vh auto 0; padding: 8px; background: var(--card); border-radius: 22px; box-shadow: 0 5px 0 var(--card-edge); }
+.chasse-l { position: relative; aspect-ratio: 1; border: 0; background: none; display: grid; place-items: center; touch-action: manipulation; animation: pop-in .35s backwards; }
+.chasse-l span { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 9.5vw, 50px); line-height: 1; color: var(--ink); transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+.chasse-l .ring { position: absolute; inset: 2%; width: 96%; height: 96%; fill: none; stroke: var(--berry); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw-ring .45s forwards; }
+@keyframes draw-ring { to { stroke-dashoffset: 0; } }
+.chasse-l.got span { color: var(--berry); }
+.chasse-l.hint span { animation: pulse 1s ease-in-out infinite; color: var(--berry); }
+.chasse-l.nope span { animation: wobble .45s; }
+
+/* ---------- Continue la suite (nuages) ---------- */
+.cont-row { margin-top: 6vh; flex-wrap: nowrap; }
+.cont-row { gap: 5px; }
+.cont-row .s-it { width: min(13.4vw, 64px); }
+.s-it.cloud .shape, .choice .shape { width: 86%; }
+.s-it.next { box-shadow: 0 0 0 4px var(--sun), 0 4px 0 var(--card-edge); animation: pulse 1.2s ease-in-out infinite; }
+
+/* ---------- Le tableau à double entrée ---------- */
+.tab-grid { display: grid; gap: 6px; width: min(90vw, 380px, 52vh); margin: 1vh auto 0; }
+.tab-corner { aspect-ratio: 1; }
+.tab-col { aspect-ratio: 1; border-radius: 10px; box-shadow: inset 0 -5px 0 rgb(0 0 0 / .18); transition: transform .2s; }
+.tab-row { aspect-ratio: 1; border-radius: 10px; background: #FFF4E3; display: grid; place-items: center; transition: transform .2s; }
+.tab-row .shape { width: 74%; }
+.tab-col.hl, .tab-row.hl { transform: scale(1.1); box-shadow: 0 0 0 4px var(--sun); }
+.tab-cell { aspect-ratio: 1; border: 3px dashed #E2CFB4; border-radius: 10px; background: #FFFBF4; display: grid; place-items: center; touch-action: manipulation; }
+.tab-cell.done { border-style: solid; border-color: transparent; background: #FFF4E3; animation: pop-in .3s; }
+.tab-cell .shape { width: 78%; }
+.tab-cell.hint { border-color: var(--sun-dk); animation: pulse 1s ease-in-out infinite; }
+.tab-cell.nope { animation: wobble .45s; }
+.tab-piece { width: clamp(70px, 20vw, 96px); aspect-ratio: 1; margin: 2vh auto 0; display: grid; place-items: center; background: var(--card); border-radius: 22px; box-shadow: 0 5px 0 var(--card-edge); }
+.tab-piece .shape { width: 80%; }
+.tab-piece.pop { animation: pop-in .4s cubic-bezier(.3, 1.6, .5, 1); }

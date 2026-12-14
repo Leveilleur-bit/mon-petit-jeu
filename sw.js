@@ -1,6 +1,6 @@
 /* Mon petit jeu — fonctionnement hors connexion.
    Pour publier une mise à jour : changer le numéro de version ci-dessous. */
-const CACHE = 'mon-petit-jeu-v31';
+const CACHE = 'mon-petit-jeu-v32';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './fonts/baloo-2-latin-600-normal.woff2', './fonts/baloo-2-latin-800-normal.woff2',
