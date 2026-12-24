@@ -62,7 +62,7 @@
         if (id !== sayId) { resolve(); return; }
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'fr-FR';
-        if (frVoice) { try { u.voice = frVoice; } catch (e) { /* voix non reconnue : voix par défaut */ } }
+        if (frVoice) { try { u.voice = frVoice; u.lang = frVoice.lang.replace('_', '-'); } catch (e) { /* voix non reconnue : voix par défaut */ } }
         u.rate = settings.rate; u.pitch = settings.pitch || 1.1; u.volume = settings.volume;
         let done = false;
         const fin = () => { if (done) return; done = true; if (id === sayId) btn.classList.remove('speaking'); resolve(); };
@@ -426,7 +426,7 @@
     memory: { opts: ['3 paires', '4 paires', '5 paires', '6 paires', '8 paires', '10 paires'], key: 'memLevel' },
     puzzle: { opts: ['2 morceaux', '4 morceaux', '6 morceaux', '9 morceaux', '12 morceaux', '16 morceaux'], key: 'puzzleLevel' },
     robot: { opts: ['3 × 3, 1 ou 2 flèches tout droit', '4 × 4, avec un virage', '4 × 5 avec rochers', '5 × 5, jusqu\'à 7 flèches'], key: 'robotLevel' },
-    fil: { opts: ['3 × 4 cases', '4 × 5 cases', '5 × 6 cases', '5 × 7 cases', '6 × 8 cases', '7 × 10 cases', '8 × 12 cases', '7 × 10 avec une clé 🔑', '8 × 12 avec une clé 🔑', '9 × 13 avec une clé 🔑'], key: 'labyWins' }
+    fil: { opts: ['3 × 4 cases', '4 × 5 cases', '5 × 6 cases', '5 × 7 cases', '6 × 8 cases', '7 × 10 cases', '8 × 12 cases', '7 × 10 avec une clé 🔑', '8 × 12 avec une clé 🔑', '9 × 13 avec une clé 🔑', '8 × 12 avec deux clés 🔑🔑', '9 × 13 avec deux clés 🔑🔑', '10 × 14 avec deux clés 🔑🔑'], key: 'labyWins' }
   };
   function lvl(id) {
     const c = LEVEL_CFG[id];
@@ -459,8 +459,8 @@
     nombres: combo('Les nombres', 'Les nombres !', '🔢', '#7A5BD6', 4, () => ['compter', 'chiffre', 'compter', 'chiffre'], { counting: true }),
     monde_animaux: combo('Les animaux', 'Les animaux !', '🐾', '#3F9A43', 6, () => { const p = shuffle(['animaux', 'animaux', 'gouter', 'gouter', 'ombres', 'ombres']); return p; }),
     nature: combo('La nature', 'La nature !', '🌱', '#2E8B57', 5, () => shuffle(['potager', 'potager', 'vivant', 'vivant', 'cycle'])),
-    formescouleurs: combo('Formes et couleurs', 'Les formes et les couleurs !', '🎨', '#1E9BD6', 5, () => shuffle(['couleurs', 'couleurs', 'formes', 'formes']).concat('tableau')),
-    algo: combo('Les algorithmes', 'Les suites !', '🔁', '#8E44C9', 6, () => shuffle(['trou', 'trou', 'suites', 'suites', 'continuer', 'continuer'])),
+    formescouleurs: combo('Formes et couleurs', 'Les formes et les couleurs !', '🎨', '#1E9BD6', 5, () => shuffle(['couleurs', 'couleurs', 'formes', 'formes', 'formes'])),
+    algo: combo('Les algorithmes', 'Les suites !', '🔁', '#8E44C9', 6, () => shuffle(['trou', 'trou', 'suites', 'continuer', 'continuer']).concat('tableau')),
     temps: combo('Le temps', 'Le temps qui passe !', '⏰', '#E8A400', 5, () => ['moments', 'moments', 'journee', 'saisons', 'moments']),
     mots: combo('Lettres et mots', 'Les lettres et les mots !', '🔤', '#1E63D6', 5, () => ['lettres', 'chasse', 'lire', 'lettres', 'lire'])
   });
@@ -1390,7 +1390,17 @@
     { e: '👸', n: 'la princesse' }, { e: '🧚', n: 'la fée' }, { e: '🧜‍♀️', n: 'la sirène' }, { e: '💎', n: 'le diamant' },
     { e: '🎂', n: 'le gâteau' }, { e: '🍦', n: 'la glace' }, { e: '🍭', n: 'la sucette' }, { e: '🍓', n: 'la fraise' },
     { e: '🎈', n: 'le ballon' }, { e: '🎁', n: 'le cadeau' }, { e: '🚗', n: 'la voiture' }, { e: '⛵', n: 'le bateau' },
-    { e: '✈️', n: "l'avion" }, { e: '🚂', n: 'le train' }, { e: '🪁', n: 'le cerf-volant' }, { e: '🐚', n: 'le coquillage' }
+    { e: '✈️', n: "l'avion" }, { e: '🚂', n: 'le train' }, { e: '🪁', n: 'le cerf-volant' }, { e: '🐚', n: 'le coquillage' },
+    { e: '⛄', n: 'le bonhomme de neige' }, { e: '🎄', n: 'le sapin de Noël' }, { e: '🎅', n: 'le père Noël' }, { e: '🦌', n: 'le renne' },
+    { e: '❄️', n: 'le flocon' }, { e: '🐧', n: 'le pingouin' }, { e: '🛷', n: 'la luge' }, { e: '🔔', n: 'la cloche' },
+    { e: '🍪', n: 'le biscuit' }, { e: '🧸', n: 'le nounours' }, { e: '🦢', n: 'le cygne' }, { e: '🦚', n: 'le paon' },
+    { e: '🐿️', n: "l'écureuil" }, { e: '🐻', n: "l'ours" }, { e: '🐯', n: 'le tigre' }, { e: '🦓', n: 'le zèbre' },
+    { e: '🐑', n: 'le mouton' }, { e: '🐊', n: 'le crocodile' }, { e: '🦈', n: 'le requin' }, { e: '🐡', n: 'le poisson-globe' },
+    { e: '🐌', n: "l'escargot" }, { e: '🦭', n: 'le phoque' }, { e: '🌹', n: 'la rose' }, { e: '🌷', n: 'la tulipe' },
+    { e: '🌵', n: 'le cactus' }, { e: '🌴', n: 'le palmier' }, { e: '🍒', n: 'les cerises' }, { e: '🍉', n: 'la pastèque' },
+    { e: '🍩', n: 'le beignet' }, { e: '🧁', n: 'le petit gâteau' }, { e: '🚒', n: 'le camion de pompiers' }, { e: '🚁', n: "l'hélicoptère" },
+    { e: '🚜', n: 'le tracteur' }, { e: '🚲', n: 'le vélo' }, { e: '🎠', n: 'le manège' }, { e: '🎪', n: 'le cirque' },
+    { e: '🎀', n: 'le nœud' }, { e: '👗', n: 'la robe' }, { e: '🪄', n: 'la baguette magique' }, { e: '🤖', n: 'le robot' }
   ];
   const SCENES = [
     { id: 'prairie', e: '🌳', n: 'la prairie', svg: `
@@ -1422,13 +1432,24 @@
       <g fill="#fff">${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 73) % 300}" cy="${(i * 131) % 330}" r="${(i % 3) * 0.7 + 0.8}" fill-opacity="${0.4 + (i % 4) * 0.15}"/>`).join('')}</g>
       <circle cx="230" cy="80" r="34" fill="#FF9F6B"/><ellipse cx="230" cy="80" rx="56" ry="11" fill="none" stroke="#FFD0A8" stroke-width="5"/>
       <path d="M-20 400 a170 90 0 0 1 340 0 z" fill="#B8C0D8"/>
-      <g fill="#9AA3C2"><ellipse cx="80" cy="360" rx="20" ry="7"/><ellipse cx="200" cy="375" rx="14" ry="5"/><ellipse cx="150" cy="345" rx="10" ry="4"/></g>` }
+      <g fill="#9AA3C2"><ellipse cx="80" cy="360" rx="20" ry="7"/><ellipse cx="200" cy="375" rx="14" ry="5"/><ellipse cx="150" cy="345" rx="10" ry="4"/></g>` },
+    { id: 'hiver', e: '⛄', n: 'la neige', svg: `
+      <defs><linearGradient id="sk5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FA8DC"/><stop offset="1" stop-color="#E3EEFA"/></linearGradient></defs>
+      <rect width="300" height="400" fill="url(#sk5)"/>
+      <path d="M0 250 L70 150 L130 235 L200 130 L300 255 V400 H0 Z" fill="#B9CDE8"/>
+      <path d="M70 150 L92 181 L74 176 L62 188 L48 182 Z M200 130 L224 161 L204 158 L190 172 L172 168 Z" fill="#fff"/>
+      <path d="M0 270 Q 90 235 180 262 T 300 252 V400 H0 Z" fill="#F1F7FF"/>
+      <g fill="#3E8E6B"><path d="M36 288 l22 -58 l22 58 z"/><path d="M41 262 l17 -46 l17 46 z"/><path d="M232 276 l20 -52 l20 52 z"/><path d="M237 254 l15 -42 l15 42 z"/></g>
+      <g fill="#fff"><path d="M49 240 l9 -24 l9 24 q-9 6 -18 0z"/><path d="M244 232 l8 -20 l8 20 q-8 5 -16 0z"/></g>
+      <path d="M0 322 Q 120 286 300 318 V400 H0 Z" fill="#fff"/>
+      <g fill="#fff">${Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 67 + 13) % 300}" cy="${(i * 97 + 20) % 300}" r="${(i % 3) + 1.6}" fill-opacity=".9"/>`).join('')}</g>` }
   ];
   const stickerName = e => (STICKERS.find(s => s.e === e) || { n: 'cet autocollant' }).n;
   const loadStickers = () => store.get('stickers', []);
   const saveStickers = a => store.set('stickers', a);
   let albumScene = 0, newSticker = null;
 
+  const STICKER_MAX = 400;
   function awardSticker() {
     const all = loadStickers();
     const owned = new Set(all.map(s => s.e));
@@ -1436,7 +1457,12 @@
     const s = pick(fresh.length ? fresh : STICKERS);
     const item = { id: Date.now() + '-' + rand(1e6), e: s.e, scene: null, x: 0.5, y: 0.5 };
     all.push(item);
-    saveStickers(all.slice(-300));
+    // album très rempli : on retire les plus vieux autocollants NON collés et en double, jamais ceux qu'elle a collés
+    for (let i = 0; all.length > STICKER_MAX && i < all.length; i++) {
+      const o = all[i];
+      if (o.scene == null && o.id !== item.id && all.some(x => x !== o && x.e === o.e)) all.splice(i--, 1);
+    }
+    saveStickers(all);
     newSticker = item.id;
     updateAlbumBadge();
     return s;
@@ -1726,7 +1752,7 @@
 
   // ---------- Le labyrinthe : un jardin de haies, l'animal en haut, son goûter en bas ----------
   // Tailles (colonnes × lignes) ; le niveau monte seul à chaque labyrinthe réussi.
-  const LABY_LEVELS = [[3, 4], [4, 5], [5, 6], [5, 7], [6, 8], [7, 10], [8, 12], [7, 10, 1], [8, 12, 1], [9, 13, 1]];
+  const LABY_LEVELS = [[3, 4], [4, 5], [5, 6], [5, 7], [6, 8], [7, 10], [8, 12], [7, 10, 1], [8, 12, 1], [9, 13, 1], [8, 12, 2], [9, 13, 2], [10, 14, 2]];
   const labyLevel = () => Math.min(store.get('labyWins', 0), LABY_LEVELS.length - 1);
 
   function makeMaze(C, R) {
@@ -1789,7 +1815,7 @@
     walls[0][start[0]].n = false; walls[R - 1][goal[0]].s = false;   // l'entrée en haut, la sortie en bas
     const sol = solve(walls, C, R, start, goal);
     // la clé : au fond d'une impasse, loin du bon chemin ; il faut la ramasser avant d'aller au goûter
-    let keyCell = null, hasKey = !withKey, toldKey = false;
+    let keys = [], toldKey = false;
     if (withKey) {
       const onSol = new Set(sol.map(p => p.join(',')));
       const ends = [];
@@ -1798,10 +1824,16 @@
         const w = walls[r][c];
         if (['n', 's', 'e', 'w'].filter(k => !w[k]).length === 1) ends.push([c, r]);
       }
-      const far = ends.map(p => ({ p, d: solve(walls, C, R, start, p).length })).sort((a, b) => b.d - a.d);
-      keyCell = far.length ? pick(far.slice(0, Math.max(1, Math.ceil(far.length / 3)))).p : null;
-      if (!keyCell) hasKey = true;
+      const far = ends.map(p => ({ p, d: solve(walls, C, R, start, p).length })).sort((a, b) => b.d - a.d).map(o => o.p);
+      if (far.length) keys.push(pick(far.slice(0, Math.max(1, Math.ceil(far.length / 3)))));
+      if (withKey > 1 && keys.length) {          // la deuxième clé : la plus éloignée possible de la première
+        const d1 = p => Math.abs(p[0] - keys[0][0]) + Math.abs(p[1] - keys[0][1]);
+        const o = far.filter(p => p !== keys[0]).sort((a, b) => d1(b) - d1(a))[0];
+        if (o) keys.push(o);
+      }
     }
+    const allKeys = keys.slice(), nKeys = keys.length;
+    const nearestKey = from => keys.map(k => solve(walls, C, R, from, k)).sort((a, b) => a.length - b.length)[0];
     const pad = 14, top = 30, bot = 34;
     const cs = Math.floor(Math.min((W - 2 * pad) / C, (H - top - bot) / R));
     const ox = (W - cs * C) / 2, oy = top + (H - top - bot - cs * R) / 2;
@@ -1839,12 +1871,12 @@
       }
       x.stroke();
       x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = hw * 0.35; x.stroke();
-      if (keyCell && !hasKey) {
+      keys.forEach(keyCell => {
         x.textAlign = 'center'; x.textBaseline = 'middle';
         x.fillStyle = `rgba(255,200,61,${0.4 + 0.2 * Math.sin(performance.now() / 300)})`;
         x.beginPath(); x.arc(cx(keyCell[0]), cy(keyCell[1]), cs * 0.4, 0, Math.PI * 2); x.fill();
         x.fillStyle = '#000'; x.font = fontE(cs * 0.55); x.fillText('🔑', cx(keyCell[0]), cy(keyCell[1]) + 1);
-      }
+      });
       // le goûter qui brille, l'animal
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000';
       const t = performance.now() / 500;
@@ -1852,7 +1884,7 @@
       x.beginPath(); x.arc(cx(goal[0]), oy + cs * R + bot / 2 - 2, Math.min(cs * 0.45, 30), 0, Math.PI * 2); x.fill();
       x.fillStyle = '#000';
       x.font = fontE(Math.min(cs * 0.6, 44)); x.fillText(meal.f, cx(goal[0]), oy + cs * R + bot / 2);
-      if (!hasKey) { x.font = fontE(Math.min(cs * 0.42, 26)); x.fillText('🔒', cx(goal[0]) + Math.min(cs * 0.42, 24), oy + cs * R + bot / 2 - 4); }
+      if (keys.length) { x.font = fontE(Math.min(cs * 0.42, 26)); x.fillText('🔒', cx(goal[0]) + Math.min(cs * 0.42, 24), oy + cs * R + bot / 2 - 4); }
       if (!finished && !dragging && trail.length === 1) {
         x.strokeStyle = 'rgba(63,154,67,.9)'; x.lineWidth = 4;
         x.beginPath(); x.arc(cx(cur[0]), cy(cur[1]), cs * 0.42 + 3 * Math.sin(t * 1.3), 0, Math.PI * 2); x.stroke();
@@ -1885,16 +1917,21 @@
       if (trail.length > 1 && same(trail[trail.length - 2], n)) trail.pop(); else trail.push(n);
       cur = n;
       note(520 + trail.length * 18, 0, 0.05, 'sine', 0.06);
-      if (keyCell && !hasKey && same(cur, keyCell)) { hasKey = true; sfx.good(); say(`Bravo, tu as la clé ! Maintenant, va jusqu'${auN(meal.fn)} !`); return; }
+      const got = keys.findIndex(k => same(k, cur));
+      if (got >= 0) {
+        keys.splice(got, 1); sfx.good();
+        say(keys.length ? 'Bravo, une clé ! Il en reste encore une.' : `Bravo, tu as ${nKeys > 1 ? 'toutes les clés' : 'la clé'} ! Maintenant, va jusqu'${auN(meal.fn)} !`);
+        return;
+      }
       if (same(cur, goal)) {
-        if (hasKey) { win(); return; }
-        if (!toldKey) { toldKey = true; sfx.soft(); say('C\'est fermé à clé ! Va d\'abord chercher la clé.'); }
+        if (!keys.length) { win(); return; }
+        if (!toldKey) { toldKey = true; sfx.soft(); say('C\'est fermé à clé ! Va d\'abord chercher ' + (keys.length > 1 ? 'les clés.' : 'la clé.')); }
         return;
       }
       const w = walls[cur[1]][cur[0]];
       const exits = ['n', 's', 'e', 'w'].filter(k => !w[k]).length;
       const key = cur.join(',');
-      if (exits === 1 && !warned.has(key) && !(keyCell && same(cur, keyCell))) { warned.add(key); say("Oh, c'est bouché ! Fais demi-tour."); }
+      if (exits === 1 && !warned.has(key) && !allKeys.some(k => same(cur, k))) { warned.add(key); say("Oh, c'est bouché ! Fais demi-tour."); }
     }
     const ptr = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointerdown', e => {
@@ -1923,7 +1960,7 @@
     }
     function showHint() {
       // montre les 3 prochaines cases du bon chemin depuis la dernière case juste
-      if (withKey) hint = solve(walls, C, R, cur, hasKey ? goal : keyCell).slice(1, 4);
+      if (withKey) hint = (keys.length ? nearestKey(cur) : solve(walls, C, R, cur, goal)).slice(1, 4);
       else {
         let i = 0;
         for (let k = trail.length - 1; k >= 0; k--) { const j = sol.findIndex(p => same(p, trail[k])); if (j >= 0) { i = j; break; } }
@@ -1931,9 +1968,9 @@
       }
       setTimeout(() => { hint = null; }, 2500);
     }
-    if (location.hash === '#test') window.__laby = { sol, start, goal, cs, ox, oy, keyCell, toKey: () => keyCell ? solve(walls, C, R, start, keyCell).concat(solve(walls, C, R, keyCell, goal).slice(1)) : sol, rect: () => cv.getBoundingClientRect() };
-    $('#caption').textContent = withKey ? 'Prends la clé 🔑, puis va au goûter' : `Emmène ${meal.n} jusqu'${auN(meal.fn)}`;
-    G.prompt = withKey ? `${cap(meal.n)} a faim, mais la porte est fermée à clé ! Va d'abord chercher la clé, puis emmène ${meal.n} jusqu'${auN(meal.fn)} !` : `${cap(meal.n)} a faim ! ${cap(meal.fn)} est tout en bas. Fais glisser ${meal.n} dans les allées du labyrinthe !`;
+    if (location.hash === '#test') window.__laby = { sol, start, goal, cs, ox, oy, keys: allKeys, left: () => keys.length, toKey: () => { let at = start, p = [start]; [...allKeys, goal].forEach(k => { p = p.concat(solve(walls, C, R, at, k).slice(1)); at = k; }); return p; }, rect: () => cv.getBoundingClientRect() };
+    $('#caption').textContent = nKeys ? (nKeys > 1 ? 'Prends les 2 clés 🔑🔑, puis va au goûter' : 'Prends la clé 🔑, puis va au goûter') : `Emmène ${meal.n} jusqu'${auN(meal.fn)}`;
+    G.prompt = nKeys ? `${cap(meal.n)} a faim, mais la porte est fermée à clé ! Va d'abord chercher ${nKeys > 1 ? 'les deux clés' : 'la clé'}, puis emmène ${meal.n} jusqu'${auN(meal.fn)} !` : `${cap(meal.n)} a faim ! ${cap(meal.fn)} est tout en bas. Fais glisser ${meal.n} dans les allées du labyrinthe !`;
     G.replay = () => { audio(); say('Regarde les petites étoiles : elles montrent le chemin !'); showHint(); };
     say(G.prompt);
   }
@@ -2574,6 +2611,18 @@
     () => { const sh = SHAPES.find(s => s.n === 'le rond'); return shuffle(SHAPE_COL).map(c => ({ h: shapeSvg(sh, c.hex), n: c.m })); },
     () => { const c = pick(SHAPE_COL); return shuffle(SHAPES).map(s => ({ h: shapeSvg(s, c.hex), n: s.n.replace(/^(le |la |l')/, '') })); }
   ];
+  // lit la suite image par image ; s'arrête dès que l'enfant répond ou réécoute (une autre phrase commence)
+  async function readRow(cells, words, f, end) {
+    for (let i = 0; i <= cells.length; i++) {
+      if (f !== G.flow || G.lock) return;
+      const last = i === cells.length;
+      if (!last) cells[i].classList.add('read');
+      const p = say(last ? end : words[i]), id = sayId;
+      await Promise.all([p, sleep(last ? 0 : 320)]);
+      if (!last) cells[i].classList.remove('read');
+      if (id !== sayId) return;
+    }
+  }
   const suiteHtml = it => it.h || `<span class="emo">${it.e}</span>`;
   function suiteQuestion(G) {
     const L = lvl('suites');
@@ -2591,14 +2640,16 @@
     row.append(qs);
     const read = seq.map(it => it.n).join(', ');
     const opts = shuffle([ans, ...shuffle(set.filter(x => x !== ans)).slice(0, 2)]);
+    const f = G.flow, tell = () => readRow($$('.s-it', row).slice(0, shown), seq.map(it => it.n), f, 'Et après ?');
+    G.replay = () => { audio(); tell(); };
     return {
       visual: row, row: true, cls: 'suite-choices',
-      prompt: `Regarde bien la suite : ${read}… Qu'est-ce qui vient après ?`,
+      prompt: 'Regarde bien la suite ! Qu\'est-ce qui vient après ?', after: tell, afterWrong: tell,
       caption: 'Qu\'est-ce qui vient après ?',
       success: `${read}, ${ans.n} !`,
       confKey: `${pat.map(i => 'ABCD'[i]).join('')} : ${ans.n}`,
       onCorrect: () => { qs.innerHTML = suiteHtml(ans); qs.classList.add('filled'); },
-      choices: opts.map(o => ({ html: suiteHtml(o), label: o.n, correct: o === ans, wrong: `Hmm… redis la suite avec moi : ${read}… Et après ?` }))
+      choices: opts.map(o => ({ html: suiteHtml(o), label: o.n, correct: o === ans, wrong: 'Hmm… redis la suite avec moi !' }))
     };
   }
 
@@ -2810,17 +2861,18 @@
       row.append(c);
     });
     wrap.append(actor, row);
-    const read = seq.map((it, i) => i === gap ? 'hmm' : it.n.replace(/^(le |la |l')/, '')).join(', ');
+    const f = G.flow, tell = () => readRow($$('.s-it', row), seq.map((it, i) => i === gap ? 'hmm…' : it.n.replace(/^(le |la |l')/, '')), f, 'Qu\'est-ce qui manque ?');
+    G.replay = () => { audio(); tell(); };
     const nOpt = L === 2 ? Math.min(4, set.length) : 3;
     const opts = shuffle([ans, ...shuffle(set.filter(x => x !== ans)).slice(0, nOpt - 1)]);
     return {
       visual: wrap, row: true, cls: 'suite-choices' + (opts.length === 4 ? ' four4' : ''),
-      prompt: `${sc.ask} Regarde bien la suite.`,
+      prompt: `${sc.ask} Écoute la suite.`, after: tell, afterWrong: tell,
       caption: sc.cap,
       success: sc.ok(ans.n),
       confKey: `${pat.map(i => 'ABCD'[i]).join('')} : ${ans.n.replace(/^(le |la |l')/, '')}`,
       onCorrect: () => { hole.innerHTML = suiteHtml(ans); hole.classList.add('filled'); },
-      choices: opts.map(o => ({ html: suiteHtml(o), label: o.n, correct: o === ans, wrong: `Hmm… redis la suite avec moi : ${read}… Qu'est-ce qui manque ?` }))
+      choices: opts.map(o => ({ html: suiteHtml(o), label: o.n, correct: o === ans, wrong: 'Hmm… redis la suite avec moi !' }))
     };
   }
 
@@ -3167,7 +3219,8 @@
       ch.append(b);
     });
     G.qMiss = 0;
-    say(q.prompt).then(() => { if (q.after && f === G.flow && !G.lock) q.after(); });
+    const p = say(q.prompt), id = sayId;                    // si l'enfant a déjà touché quelque chose, on ne lui coupe pas la parole
+    p.then(() => { if (q.after && f === G.flow && !G.lock && id === sayId) q.after(); });
   }
 
   async function answer(b, c, q, f) {
@@ -3193,7 +3246,8 @@
       const target = q.choices.find(x => x.correct);
       if (q.confKey) statAnswer(G.sub || G.id, false, q.confKey);
       else if (target) statAnswer(G.sub || G.id, false, `${target.label.replace(/^(le |la |l'|les )/, '')} → ${c.label.replace(/^(le |la |l'|les )/, '')}`);
-      say(c.wrong).then(() => { if (q.afterWrong && f === G.flow && !G.lock) q.afterWrong(); });
+      const p = say(c.wrong), id = sayId;
+      p.then(() => { if (q.afterWrong && f === G.flow && !G.lock && id === sayId) q.afterWrong(); });
     }
   }
 
@@ -3202,7 +3256,10 @@
   function finish() {
     logGame();
     if (G.subs) G.subs.forEach(id => statPlay(id === 'chiffre' ? 'chiffres' : id)); else statPlay(G.id);
-    if (G.def.counting) store.set('countLevel', Math.min(settings.countMax, countLevel() + 2));
+    if (G.def.counting) {                       // tout juste : on compte plus loin ; tout raté : on redescend un peu
+      const c = (G.log || {}).compter;
+      if (c && c.q) store.set('countLevel', Math.max(5, Math.min(settings.countMax, countLevel() + (c.first === c.q ? 2 : c.first === 0 ? -3 : 0))));
+    }
     if (G.id === 'memory') { const w = store.get('memLevel', 0); G.leveledUp = w < MEMORY_AUTO_MAX; if (G.leveledUp) store.set('memLevel', w + 1); }
     if (G.id === 'fil') { const w = store.get('labyWins', 0); G.leveledUp = w < LABY_LEVELS.length - 1; store.set('labyWins', Math.min(w + 1, LABY_LEVELS.length - 1)); }
     if (G.id === 'robot' && (G.robotMiss || 0) <= 1) { const w = store.get('robotLevel', 0); G.leveledUp = w < ROBOT_LEVELS.length - 1; if (G.leveledUp) store.set('robotLevel', w + 1); }
@@ -3427,7 +3484,7 @@
       const o = el('option', '', `${v.name.replace(/^Google\s*/, 'Google ')}${tag}${v.localService ? '' : ' (en ligne)'}`); o.value = v.voiceURI; sel.append(o);
     });
     sel.value = settings.voiceURI && vs.some(v => v.voiceURI === settings.voiceURI) ? settings.voiceURI : '';
-    $('#voice-count').textContent = vs.length <= 1 ? 'Le téléphone ne propose qu\'une seule voix française : changez-la dans les réglages Android (voir ci-dessous).' : `${vs.length} voix françaises sur ce téléphone.`;
+    $('#voice-count').textContent = vs.length <= 1 ? 'Le téléphone ne propose qu\'une seule voix française : changez-la dans les réglages Android (voir ci-dessous).' : `${vs.length} voix françaises sur ce téléphone : choisissez-en une autre dans la liste pour l'écouter.`;
   }
   $('#set-voice').onchange = e => { settings.voiceURI = e.target.value; saveSettings(); pickVoice(); refreshParentInfo(); audio(); say('Bonjour ! Voici ma voix.'); };
   $('#set-effects').onchange = e => { settings.effects = e.target.checked; saveSettings(); };
@@ -3610,6 +3667,20 @@
 
   // ---------- Hors connexion ----------
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    window.addEventListener('load', () => { 
+      const had = !!navigator.serviceWorker.controller;      // première installation : rien à recharger
+      let fresh = false;
+      const calm = () => ['start', 'home', 'end', 'rest'].includes(screen);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!had) return;
+        if (screen === 'start') location.reload(); else fresh = true;
+      });
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) reg.update().catch(() => {});
+          else if (fresh && calm()) location.reload();       // appli mise de côté : la nouvelle version sera prête au retour
+        });
+      }).catch(() => {});
+    });
   }
 })();

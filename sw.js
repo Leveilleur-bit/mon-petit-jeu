@@ -1,6 +1,6 @@
 /* Mon petit jeu — fonctionnement hors connexion.
    Pour publier une mise à jour : changer le numéro de version ci-dessous. */
-const CACHE = 'mon-petit-jeu-v32';
+const CACHE = 'mon-petit-jeu-v33';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './fonts/baloo-2-latin-600-normal.woff2', './fonts/baloo-2-latin-800-normal.woff2',
@@ -9,7 +9,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -29,10 +29,10 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.open(CACHE).then(async cache => {
       const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req)
-        .then(res => { if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()); return res; })
-        .catch(() => null);
-      if (cached) return cached;               // tout de suite depuis le téléphone
+      // tout de suite depuis le téléphone, sans toucher au réseau : une version est toujours complète,
+      // jamais un mélange d'anciens et de nouveaux fichiers
+      if (cached) return cached;
+      const network = fetch(req).catch(() => null);
       // pas en mémoire : on attend le réseau 4 s au plus (réseau faible = pas d'attente sans fin)
       const res = await Promise.race([network, new Promise(r => setTimeout(() => r(null), 4000))]);
       if (res) return res;
